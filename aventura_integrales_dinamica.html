@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La aventura de las integrales | Misión antiderivada</title>
+<style>
+:root{--ink:#f7f8ff;--muted:#cbd5ef;--glass:rgba(13,20,48,.82);--line:rgba(255,255,255,.18);--gold:#ffd166;--mint:#63e6be}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#10183b;overflow-x:hidden}
+.sky{position:fixed;inset:0;z-index:-3;background:linear-gradient(180deg,#111b4b 0%,#293d78 55%,#152e4d 100%);overflow:hidden}
+.stars,.stars:before,.stars:after{position:absolute;inset:0;content:"";background-image:radial-gradient(2px 2px at 12% 18%,#fff 90%,transparent),radial-gradient(1px 1px at 29% 65%,#fff 90%,transparent),radial-gradient(2px 2px at 73% 21%,#fff 90%,transparent),radial-gradient(1px 1px at 88% 52%,#fff 90%,transparent),radial-gradient(2px 2px at 54% 43%,#fff 90%,transparent);background-size:350px 260px;animation:twinkle 5s ease-in-out infinite alternate}
+.stars:before{transform:translate(90px,40px);opacity:.55}.stars:after{transform:translate(-60px,100px);opacity:.4}
+@keyframes twinkle{to{opacity:.4}}
+.moon{position:absolute;right:9%;top:8%;width:78px;height:78px;border-radius:50%;background:#fff1b8;box-shadow:0 0 45px #ffe7a0}
+.mountain{position:absolute;bottom:0;width:120%;height:35%;left:-10%;background:#1a3152;clip-path:polygon(0 100%,0 65%,12% 25%,25% 68%,39% 8%,55% 65%,70% 20%,84% 66%,95% 30%,100% 75%,100% 100%)}
+.mountain.back{bottom:9%;height:32%;background:#314b75;opacity:.75;transform:scaleX(-1)}
+.wrap{width:min(1000px,94%);margin:auto;padding:24px 0 40px}
+header{text-align:center;padding:12px 10px 20px}
+.kicker{letter-spacing:.18em;text-transform:uppercase;color:#a8c7ff;font-size:.75rem;font-weight:800}
+h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.05;margin:9px 0;text-shadow:0 5px 22px #0008}
+.subtitle{color:#dbe6ff;margin:0}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px);box-shadow:0 18px 50px #0005;backdrop-filter:blur(10px)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center}
+.hero h2{font-size:1.55rem;margin:0 0 8px}
+.hero p{color:var(--muted);line-height:1.6}
+.avatar-stage{height:190px;position:relative;display:grid;place-items:center;border-radius:18px;background:linear-gradient(180deg,#4c6da0,#1c3155);overflow:hidden}
+.avatar-stage:before{content:"";position:absolute;bottom:-28px;width:130%;height:85px;background:#183f45;border-radius:50%}
+.hero-astronaut{font-size:86px;position:relative;animation:float 2.3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-13px) rotate(4deg)}}
+.btn{border:0;border-radius:12px;padding:13px 19px;font-weight:800;font-size:1rem;cursor:pointer;color:#17203f;background:var(--gold);box-shadow:0 5px 0 #b77d27;transition:.15s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b77d27}
+.btn.secondary{background:#a8c7ff;box-shadow:0 5px 0 #5279b8}
+input{width:100%;max-width:360px;padding:13px;border-radius:11px;border:1px solid #91a9d7;background:#f7f9ff;color:#17203f;font-size:1rem;margin:8px 0 14px}
+.worlds{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.world{padding:12px 8px;border:1px solid var(--line);border-radius:14px;text-align:center;background:#ffffff0c;color:#dce6ff;font-size:.85rem}
+.world strong{display:block;font-size:1.5rem;margin-bottom:5px}
+.world.active{outline:2px solid var(--gold);background:#ffd16622}
+.world.done{background:#63e6be22;border-color:#63e6be}
+.hud{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;color:#e2eaff;font-weight:700;font-size:.92rem}
+.track{height:12px;background:#ffffff25;border-radius:20px;overflow:hidden;margin:12px 0 18px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#63e6be,#ffd166);transition:width .4s}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.companion{font-size:44px;display:inline-block;animation:walk .8s ease-in-out infinite alternate}
+@keyframes walk{to{transform:translateY(-7px) rotate(-7deg)}}
+.scene{height:115px;position:relative;border-radius:16px;margin:14px 0;background:linear-gradient(180deg,#304f83,#1d3858);overflow:hidden;border:1px solid #ffffff22}
+.path{position:absolute;bottom:0;left:0;right:0;height:34px;background:#42654d;clip-path:polygon(0 40%,100% 0,100% 100%,0 100%)}
+.runner{position:absolute;bottom:18px;left:4%;font-size:40px;transition:left .7s ease;filter:drop-shadow(0 5px 3px #0006)}
+.flag{position:absolute;right:5%;bottom:27px;font-size:34px}
+.question{font-size:clamp(1.2rem,3vw,1.7rem);font-weight:800;text-align:center;padding:18px 8px 10px}
+.math{font-family:Georgia,serif;font-size:1.3em;color:#fff2b8;white-space:normal}
+.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.answer{padding:15px 12px;border-radius:13px;border:1px solid #9eb4e4;background:#f3f6ff;color:#1b2850;font-size:1rem;font-weight:700;cursor:pointer;text-align:center;min-height:60px}
+.answer:hover{background:#dce8ff}.answer:disabled{cursor:default;opacity:.92}
+.answer.good{background:#c8f7df;border:2px solid #31a66a}.answer.bad{background:#ffd7d7;border:2px solid #d65b5b}
+.feedback{margin-top:14px;padding:14px;border-radius:13px;background:#ffffff13;line-height:1.55;min-height:54px;color:#f0f4ff}
+.feedback.good{border-left:5px solid var(--mint)}.feedback.bad{border-left:5px solid #ff8585}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
+.hidden{display:none!important}
+.result{text-align:center}.result .big{font-size:4rem}
+footer{text-align:center;color:#aebfe0;font-size:.8rem;padding:22px 5px}
+@media(max-width:650px){.hero{grid-template-columns:1fr}.avatar-stage{height:140px}.worlds{grid-template-columns:repeat(2,1fr)}.answers{grid-template-columns:1fr}.controls{align-items:stretch;flex-direction:column}.controls .btn{width:100%}}
+</style>
+</head>
+<body>
+<div class="sky"><div class="stars"></div><div class="moon"></div><div class="mountain back"></div><div class="mountain"></div></div>
+<div class="wrap">
+<header><div class="kicker">Misión antiderivada · Matemática interactiva</div><h1>🚀 La aventura de las integrales</h1><p class="subtitle">Explora mundos, resuelve desafíos y ayuda a Nova a recuperar la energía del universo.</p></header>
+
+<section id="start" class="panel hero">
+ <div><div class="kicker">Tu misión comienza aquí</div><h2>¡El universo perdió sus fórmulas!</h2>
+ <p>Acompaña a Nova por cuatro planetas. Cada respuesta correcta impulsa su nave. Encontrarás reglas de potencias, funciones especiales, integrales trigonométricas y sustitución.</p>
+ <label for="player">Nombre del explorador</label><br><input id="player" maxlength="24" placeholder="Escribe tu nombre">
+ <br><button class="btn" id="startBtn">Comenzar aventura →</button></div>
+ <div class="avatar-stage"><div class="hero-astronaut">👩‍🚀</div></div>
+</section>
+
+<section id="game" class="panel hidden">
+ <div class="game-top"><div><span class="companion" id="buddy">👩‍🚀</span> <strong id="hello">Explorador</strong></div><div class="hud"><span>⭐ <b id="score">0</b> pts</span><span>Desafío <b id="number">1</b>/20</span></div></div>
+ <div class="worlds" id="worlds"></div>
+ <div class="track"><div class="fill" id="progress"></div></div>
+ <div class="scene"><div class="path"></div><div class="runner" id="runner">🚀</div><div class="flag">🏁</div></div>
+ <div class="kicker" id="worldTitle">Planeta 1</div>
+ <div class="question" id="question"></div>
+ <div class="answers" id="answers"></div>
+ <div id="feedback" class="feedback">Selecciona una respuesta para continuar.</div>
+ <div class="controls"><span id="tip" class="subtitle">Consejo: no olvides la constante + C.</span><button class="btn hidden" id="nextBtn">Siguiente desafío →</button></div>
+</section>
+
+<section id="finish" class="panel result hidden">
+ <div class="big">🏆</div><div class="kicker">Misión completada</div><h2 id="finalTitle">¡Lo lograste!</h2>
+ <p id="finalText"></p><h2 id="finalScore"></h2><p id="finalMessage"></p>
+ <button class="btn" id="againBtn">Volver a jugar ↻</button>
+</section>
+<footer>La aventura de las integrales · Practica, razona y comprueba tus respuestas.</footer>
+</div>
+<script>
+const worlds=[
+ {name:"Bosque de potencias",emoji:"🌳",questions:[
+  {q:"∫ (5x⁴ − 3x² + 2) dx",a:["x⁵ − x³ + 2x + C","20x³ − 6x + C","x⁵ − 3x³ + 2 + C","5x⁵/5 − 3x²/2 + C"],c:0,e:"Integramos término a término: 5x⁵/5 − 3x³/3 + 2x = x⁵ − x³ + 2x + C."},
+  {q:"∫ (4x³ + 6x⁻²) dx",a:["x⁴ − 6/x + C","x⁴ + 6/x + C","12x² − 12x⁻³ + C","x⁴ + 6 ln|x| + C"],c:0,e:"La potencia aumenta en uno y se divide por el nuevo exponente. Para x⁻² resulta −x⁻¹."},
+  {q:"∫ (3√x + 2x) dx",a:["2x³ᐟ² + x² + C","(3/2)√x + 2 + C","2x¹ᐟ² + x² + C","x³ᐟ² + 2x² + C"],c:0,e:"Escribe √x como x¹ᐟ². Entonces 3·x³ᐟ²/(3/2)=2x³ᐟ²; además ∫2x dx=x²."},
+  {q:"∫ (7/x⁴ − 2/x²) dx",a:["−7/(3x³) + 2/x + C","7/(3x³) − 2/x + C","−28/x⁵ + 4/x³ + C","−7/(4x⁴) + 2/(2x²) + C"],c:0,e:"Convierte a potencias: 7x⁻⁴ − 2x⁻². Integra para obtener −(7/3)x⁻³ + 2x⁻¹ + C."},
+  {q:"Una antiderivada de f(x)=8x⁷ − 5x⁴ es:",a:["x⁸ − x⁵ + C","56x⁶ − 20x³ + C","8x⁸ − 5x⁵ + C","x⁷ − x⁴ + C"],c:0,e:"Aplicamos la regla de potencia: 8x⁸/8 − 5x⁵/5."}
+ ]},
+ {name:"Cueva de funciones",emoji:"💎",questions:[
+  {q:"∫ (3eˣ + 4) dx",a:["3eˣ + 4x + C","3eˣ + 4 + C","3xeˣ + 4x + C","e³ˣ + 4x + C"],c:0,e:"La integral de eˣ es eˣ; la de 4 es 4x."},
+  {q:"∫ (5/x + 2eˣ) dx",a:["5 ln|x| + 2eˣ + C","5/x² + 2eˣ + C","5 ln|x| + 2xeˣ + C","5x + 2eˣ + C"],c:0,e:"Usamos ∫1/x dx = ln|x| y ∫eˣ dx=eˣ."},
+  {q:"∫ (2ˣ) dx",a:["2ˣ/ln 2 + C","2ˣ ln 2 + C","x·2ˣ + C","2ˣ⁺¹ + C"],c:0,e:"Para aˣ, la integral es aˣ/ln(a)+C, con a positiva y distinta de 1."},
+  {q:"∫ (6/(3x+1)) dx",a:["2 ln|3x+1| + C","6 ln|3x+1| + C","2/(3x+1) + C","ln|3x+1|/2 + C"],c:0,e:"La derivada interna es 3. Compensamos: 6·(1/3) ln|3x+1|."},
+  {q:"∫ (4x + 3/x) dx",a:["2x² + 3ln|x| + C","4x² + 3ln|x| + C","2x² + 3/x² + C","4 + 3ln|x| + C"],c:0,e:"Integramos por separado: ∫4x dx=2x² y ∫3/x dx=3ln|x|."}
+ ]},
+ {name:"Templo trigonométrico",emoji:"🔱",questions:[
+  {q:"∫ (cos x − 2 sin x) dx",a:["sin x + 2cos x + C","−sin x − 2cos x + C","sin x − 2cos x + C","cos x + 2sin x + C"],c:0,e:"∫cos x dx=sin x y ∫−2sin x dx=2cos x."},
+  {q:"∫ sec²(3x) dx",a:["(1/3)tan(3x) + C","3tan(3x) + C","(1/3)sec²(3x) + C","tan(3x) + C"],c:0,e:"La derivada de tan(3x) es 3sec²(3x), por eso dividimos entre 3."},
+  {q:"∫ csc x cot x dx",a:["−csc x + C","csc x + C","−sec x + C","cot x + C"],c:0,e:"La derivada de csc x es −csc x cot x."},
+  {q:"∫ (2sin(2x)) dx",a:["−cos(2x) + C","cos(2x) + C","−2cos(2x) + C","sin(2x) + C"],c:0,e:"La derivada de cos(2x) es −2sin(2x); por tanto la antiderivada es −cos(2x)."},
+  {q:"∫ (1 + tan²x) dx",a:["tan x + C","sec x + C","−cot x + C","tan²x + C"],c:0,e:"Usa la identidad 1+tan²x=sec²x y recuerda que ∫sec²x dx=tan x."}
+ ]},
+ {name:"Montaña de sustitución",emoji:"⛰️",questions:[
+  {q:"∫ 2x(x²+5)⁴ dx",a:["(x²+5)⁵/5 + C","(x²+5)⁵/10 + C","4x²(x²+5)³ + C","(x²+5)⁴/4 + C"],c:0,e:"Con u=x²+5, du=2x dx. Integramos u⁴: u⁵/5+C."},
+  {q:"∫ 3x²(x³−2)⁶ dx",a:["(x³−2)⁷/7 + C","3(x³−2)⁷/7 + C","(x³−2)⁶/6 + C","x³(x³−2)⁶ + C"],c:0,e:"Toma u=x³−2; entonces du=3x² dx. La integral queda ∫u⁶du."},
+  {q:"∫ (4x)/(2x²+7) dx",a:["ln|2x²+7| + C","2ln|2x²+7| + C","1/(2x²+7) + C","2x² ln|2x²+7| + C"],c:0,e:"La derivada de 2x²+7 es 4x, así que la integral es ln|2x²+7|+C."},
+  {q:"∫ e^(5x−1) dx",a:["e^(5x−1)/5 + C","5e^(5x−1) + C","e^(5x−1) + C","(5x−1)e^(5x−1) + C"],c:0,e:"La derivada del exponente es 5. Dividimos entre 5."},
+  {q:"∫ x√(x²+4) dx",a:["(x²+4)³ᐟ²/3 + C","(x²+4)³ᐟ²/2 + C","2(x²+4)³ᐟ²/3 + C","√(x²+4) + C"],c:0,e:"Con u=x²+4, du=2x dx. Queda (1/2)∫u¹ᐟ²du=(1/3)u³ᐟ²+C."}
+ ]}
+];
+let index=0,score=0,locked=false,player="Explorador";
+const $=id=>document.getElementById(id);
+function start(){player=$("player").value.trim()||"Explorador";index=0;score=0;$("start").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");$("hello").textContent=player;render()}
+function render(){
+ locked=false;const wi=Math.floor(index/5),qi=index%5,w=worlds[wi],item=w.questions[qi];
+ $("score").textContent=score;$("number").textContent=index+1;$("worldTitle").textContent=`${w.emoji} ${w.name} · Pregunta ${qi+1} de 5`;
+ $("question").innerHTML=`Resuelve: <span class="math">${item.q}</span>`;
+ $("answers").innerHTML="";$("feedback").className="feedback";$("feedback").textContent="Elige la antiderivada correcta. ¡Piensa antes de responder!";
+ $("nextBtn").classList.add("hidden");$("progress").style.width=(index/20*100)+"%";
+ $("runner").style.left=(4+(index/19)*78)+"%";$("buddy").textContent=wi===0?"👩‍🚀":wi===1?"🧑‍🚀":wi===2?"🤖":"🛸";
+ $("worlds").innerHTML=worlds.map((x,i)=>`<div class="world ${i===wi?"active":""} ${i<wi?"done":""}"><strong>${i<wi?"✅":x.emoji}</strong>${x.name}</div>`).join("");
+ item.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=answer;b.onclick=()=>choose(i);$("answers").appendChild(b)});
+}
+function choose(choice){
+ if(locked)return;locked=true;const item=worlds[Math.floor(index/5)].questions[index%5];const buttons=[...$("answers").children];buttons.forEach((b,i)=>{b.disabled=true;if(i===item.c)b.classList.add("good");if(i===choice&&choice!==item.c)b.classList.add("bad")});
+ const correct=choice===item.c;if(correct){score+=5;$("score").textContent=score;$("feedback").className="feedback good";$("feedback").innerHTML="🌟 <b>¡Correcto! +5 puntos.</b><br>"+item.e}else{$("feedback").className="feedback bad";$("feedback").innerHTML="💡 <b>Esta vez no.</b> La opción correcta está marcada en verde.<br>"+item.e}
+ $("nextBtn").textContent=index===19?"Ver resultado 🏆":"Siguiente desafío →";$("nextBtn").classList.remove("hidden");
+}
+function next(){if(!locked)return;index++;if(index>=20){finish()}else{render()}}
+function finish(){$("game").classList.add("hidden");$("finish").classList.remove("hidden");$("progress").style.width="100%";$("finalTitle").textContent=`¡Misión cumplida, ${player}!`;$("finalText").textContent="Has recorrido los cuatro mundos y completado los 20 desafíos.";$("finalScore").textContent=`${score} / 100 puntos`;$("finalMessage").textContent=score>=90?"¡Dominio extraordinario de las integrales!":score>=70?"¡Muy buen trabajo! Sigue practicando las técnicas que te resultaron difíciles.":score>=50?"Buen esfuerzo. Repasa las explicaciones y vuelve a intentarlo.":"Cada intento enseña algo nuevo. Revisa las soluciones y vuelve a emprender la aventura."}
+$("startBtn").addEventListener("click",start);$("nextBtn").addEventListener("click",next);$("againBtn").addEventListener("click",()=>{$("finish").classList.add("hidden");$("start").classList.remove("hidden");$("player").value=""});
+$("player").addEventListener("keydown",e=>{if(e.key==="Enter")start()});
+</script>
+</body>
+</html>
